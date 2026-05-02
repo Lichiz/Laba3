@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Детальный отчет</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1 th:text="'Отчет по миссии №' + ${mission.externalId}">Отчет</h1>
+
+    <div class="upload-section" style="border-style: solid; border-color: #ff4757;">
+        <h2 style="color: #fff;">Основная информация</h2>
+        <p><strong>Локация:</strong> <span th:text="${mission.location}"></span></p>
+        <p><strong>Результат:</strong> <span th:text="${mission.outcome}"></span></p>
+        <p><strong>Ущерб:</strong> <span th:text="${mission.damage}"></span></p>
+    </div>
+
+    <h3>Маги на задании:</h3>
+    <ul>
+        <li th:each="s : ${mission.sorcerers}" th:text="${s.name}"></li>
+    </ul>
+
+    <h3>Дополнительные параметры</h3>
+    <div style="margin-top: 10px;">
+        <div th:each="entry : ${mission.extraFields}" style="margin-bottom: 15px;">
+            <b th:text="${entry.key} + ':'"></b>
+            <span th:text="${entry.value}"></span>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="/archive" class="btn">ВЕРНУТЬСЯ В СПИСОК</a>
+    </div>
+</div>
+</body>
+</html>

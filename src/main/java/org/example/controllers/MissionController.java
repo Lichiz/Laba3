@@ -1,4 +1,5 @@
 package org.example.controllers;
+
 import org.example.output.DetailedSum;
 import org.example.output.Sum;
 import org.example.output.SumModels;
@@ -7,6 +8,8 @@ import org.example.repositories.MissionRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import org.example.models.MissionEntity;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
@@ -23,26 +26,30 @@ public class MissionController {
         this.repository = repository;
     }
 
-    @Operation(summary = "Загрузить миссию", description = "Принимает файл, парсит его и сохраняет в базу данных")
+    @Operation(summary = "Загрузить миссию", description = "Принимает файл, сохраняет его и перенаправляет в архив")
     @PostMapping("/upload")
     public ResponseEntity<String> upload(@RequestParam("file") MultipartFile file) {
         try {
-            Long id = archiveService.processAndStore(file);
-            return ResponseEntity.ok("Миссия успешно заархивирована! ID в базе: " + id);
+            archiveService.processAndStore(file);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Location", "/archive");
+            return new ResponseEntity<>(headers, HttpStatus.FOUND);
+
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Ошибка загрузки: " + e.getMessage());
         }
     }
 
-    @Operation(summary = "Просмотреть архив", description = "Возвращает список всех миссий из БД")
+    @Operation(summary = "Просмотреть архив (JSON)", description = "Возвращает чистые данные всех миссий")
     @GetMapping
     public List<MissionEntity> getAll() {
         return repository.findAll();
     }
 
-    @Operation(summary = "Получить детальный отчет", description = "Формирует текстовый отчет на основе данных из БД")
-    @GetMapping("/{id}/report")
-    public String getReport(@PathVariable Long id) {
+    @Operation(summary = "Получить текстовый отчет", description = "Возвращает сырой текст отчета (для API/Swagger)")
+    @GetMapping("/{id}/report-text")
+    public String getRawReport(@PathVariable Long id) {
         MissionEntity mission = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Миссия не найдена в архиве"));
 

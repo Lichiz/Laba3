@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Содержимое хранилища</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1> Содержимое хранилища </h1>
+
+    <div th:if="${#lists.isEmpty(missions)}" class="empty-msg">
+        <p>Архив пуст. Загрузите файлы на главной странице.</p>
+    </div>
+
+    <div th:each="mission : ${missions}" class="mission-card">
+        <div class="mission-info">
+            <span class="mission-id">ID Миссии: <span th:text="${mission.internalId}">0</span></span>
+            <span class="mission-loc">Локация: <span th:text="${mission.location}">Неизвестно</span></span>
+        </div>
+        <a th:href="@{'/mission/' + ${mission.internalId}}" class="btn">ПОСМОТРЕТЬ ОТЧЕТ</a>
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="/" class="btn-secondary"> НАЗАД К ЗАГРУЗКЕ </a>
+    </div>
+</div>
+</body>
+</html>
