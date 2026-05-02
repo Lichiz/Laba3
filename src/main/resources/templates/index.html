@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Архив Магических Миссий</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            padding: 40px;
+            margin: 0;
+        }
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: #2d2d2d;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        h1 {
+            color: #ff4757;
+            border-bottom: 2px solid #ff4757;
+            padding-bottom: 15px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .upload-section {
+            background: #3d3d3d;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 40px;
+            border: 1px dashed #555;
+        }
+        h3, h2 { color: #ffa502; }
+
+        .mission-card {
+            background: #333;
+            border-left: 6px solid #ff4757;
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        .mission-card:hover {
+            transform: scale(1.01);
+            background: #3a3a3a;
+        }
+        .mission-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .mission-id {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #fff;
+        }
+        .mission-loc {
+            color: #aaa;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        .btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn:hover {
+            background: #ff6b81;
+            box-shadow: 0 0 10px rgba(255, 71, 87, 0.4);
+        }
+        input[type="file"] {
+            background: #222;
+            padding: 10px;
+            border-radius: 4px;
+            color: #fff;
+            margin-right: 10px;
+        }
+        .empty-msg {
+            text-align: center;
+            padding: 40px;
+            color: #777;
+            border: 2px dashed #444;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1> Магический Архив </h1>
+
+    <!-- Секция загрузки новых файлов -->
+    <div class="upload-section">
+        <h3> Заархивировать новый файл </h3>
+        <form method="POST" enctype="multipart/form-data" action="/api/missions/upload">
+            <input type="file" name="file" required />
+            <button type="submit" class="btn">ОТПРАВИТЬ В БАЗУ</button>
+        </form>
+    </div>
+
+    <!-- Список записей из базы данных -->
+    <h2> Содержимое хранилища </h2>
+
+    <!-- Если миссий нет, покажем это сообщение -->
+    <div th:if="${#lists.isEmpty(missions)}" class="empty-msg">
+        <p>Архив пуст. Загрузите JSON, XML или TXT файл с миссией магов.</p>
+    </div>
+
+    <!-- Перебор списка миссий -->
+    <div th:each="mission : ${missions}" class="mission-card">
+        <div class="mission-info">
+            <span class="mission-id">ID Миссии: <span th:text="${mission.internalId}">0</span></span>
+            <span class="mission-loc">Локация: <span th:text="${mission.location}">Неизвестно</span></span>
+        </div>
+
+        <!-- Кнопка для вызова отчета -->
+        <a th:href="@{'/api/missions/' + ${mission.internalId} + '/report'}" class="btn">ПОСМОТРЕТЬ ОТЧЕТ</a>
+    </div>
+</div>
+
+</body>
+</html>
